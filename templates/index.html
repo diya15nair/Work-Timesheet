@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Employee Time Clock</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+<header>
+    <h1>Employee Time Clock</h1>
+    <p id="clock"></p>
+</header>
+<main>
+    {% for kind, message in get_flashed_messages(with_categories=true) %}
+        <p class="notice {{ kind }}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <form class="panel" method="post" action="{{ url_for('clock') }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        <label for="employee">Employee name</label>
+        <input id="employee" name="employee" list="names" maxlength="60" autocomplete="off"
+               placeholder="Type or pick a name" required autofocus>
+        <datalist id="names">
+            {% for name in names %}<option value="{{ name }}">{% endfor %}
+        </datalist>
+        <div class="buttons">
+            <button class="in" name="action" value="in">Clock In</button>
+            <button class="out" name="action" value="out">Clock Out</button>
+        </div>
+    </form>
+
+    <details class="panel" open>
+        <summary>Employee Timesheet (show / hide)</summary>
+        <div class="scroll">
+            <table>
+                <thead><tr><th>Employee</th><th>Clock In</th><th>Clock Out</th><th>Hours Worked</th></tr></thead>
+                <tbody>
+                {% for shift in shifts|reverse %}
+                    <tr>
+                        <td>{{ shift.employee }}</td>
+                        <td>{{ shift.clock_in }}</td>
+                        <td>{% if shift.clock_out %}{{ shift.clock_out }}{% else %}<span class="working">Currently Working</span>{% endif %}</td>
+                        <td>{{ shift.hours or "N/A" }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4">No records yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+    <a class="export" href="{{ url_for('export') }}">Export CSV</a>
+</main>
+</body>
+</html>
